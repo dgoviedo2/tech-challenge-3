@@ -1,0 +1,11 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Ansible temp
+*.retry
+
+# Mac
+.DS_Store
