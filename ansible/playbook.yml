@@ -1,0 +1,21 @@
+---
+- name: Configure Web Server
+  hosts: web
+  become: yes
+
+  tasks:
+    - name: Install nginx
+      dnf:
+        name: nginx
+        state: present
+
+    - name: Start nginx
+      service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Deploy Hello World page
+      copy:
+        content: "<h1>Hello, World!</h1>"
+        dest: /usr/share/nginx/html/index.html
