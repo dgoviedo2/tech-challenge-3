@@ -1,3 +1,9 @@
+resource "aws_default_vpc" "default" {
+}
+
+resource "aws_default_subnet" "default_az1" {
+  availability_zone = "us-east-1a"
+}
 resource "aws_security_group" "web_sg" {
   name        = "tech-challenge-3-sg"
   description = "Allow SSH and HTTP"
@@ -24,11 +30,14 @@ resource "aws_security_group" "web_sg" {
   }
 }
 resource "aws_instance" "web" {
-  ami                    = "ami-0c101f26f147fa7fd"
-  instance_type          = var.instance_type
-  key_name               = "tech-challenge-3-key"
+  ami           = "ami-0c101f26f147fa7fd"
+  instance_type = var.instance_type
+  key_name      = "tech-challenge-3-key"
+
+  subnet_id = aws_default_subnet.default_az1.id
+
   vpc_security_group_ids = [aws_security_group.web_sg.id]
-  iam_instance_profile = aws_iam_instance_profile.ec2_profile.name
+  iam_instance_profile   = aws_iam_instance_profile.ec2_profile.name
 
   tags = {
     Name = var.instance_name
