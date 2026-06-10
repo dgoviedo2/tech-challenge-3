@@ -1,0 +1,36 @@
+name: Deploy CloudFormation
+
+on:
+  push:
+    branches:
+      - cloudformation-version
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Validate CloudFormation Template
+        run: |
+          aws cloudformation validate-template \
+          --template-body file://cloudformation/template.yaml
+
+      - name: Deploy CloudFormation Stack
+        run: |
+          aws cloudformation deploy \
+          --template-file cloudformation/template.yaml \
+          --stack-name tech-challenge-3-cfn \
+          --parameter-overrides \
+          DefaultVPC=vpc-08cfe74980f565b8a \
+          DefaultSubnet=subnet-0562bee563292a8c6 \
+          --capabilities CAPABILITY_NAMED_IAM
